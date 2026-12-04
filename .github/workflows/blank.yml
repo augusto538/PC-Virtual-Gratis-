@@ -1,0 +1,39 @@
+name: Meu PC Virtual Gratis
+
+on:
+  workflow_dispatch:
+    inputs:
+      pin:
+        description: 'Digite um PIN de 6 numeros para acessar o PC'
+        required: true
+        default: '123456'
+      auth_code:
+        description: 'Cole o comando do Chrome Remote Desktop (Linux)'
+        required: true
+
+jobs:
+  iniciar-pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360 # Mantém o PC ligado por até 6 horas (limite gratuito)
+
+    steps:
+      - name: Atualizar sistema e instalar interface leve (XFCE)
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xfce4 xfce4-goodies dbus-x11 wget
+
+      - name: Instalar Chrome Remote Desktop e Google Chrome
+        run: |
+          wget https://google.com
+          sudo apt-get install -y ./chrome-remote-desktop_current_amd64.deb
+          wget https://google.com
+          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+
+      - name: Configurar e iniciar o PC Virtual
+        run: |
+          sudo useradd -m usuario
+          sudo adduser usuario sudo
+          echo 'usuario:123456' | sudo chpasswd
+          sudo bash -c 'echo "exec /etc/X11/Xsession /usr/bin/xfce4-session" > /etc/chrome-remote-desktop-session'
+          su - usuario -c "${{ github.event.inputs.auth_code }} --pin=${{ github.event.inputs.pin }}"
+          sleep 21000
